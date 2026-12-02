@@ -1,5 +1,8 @@
 {
   "appHost": {
     "path": "src/KaleidoCode.AppHost/KaleidoCode.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.0"
   }
 }

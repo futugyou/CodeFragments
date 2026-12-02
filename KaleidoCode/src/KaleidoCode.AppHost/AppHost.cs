@@ -2,16 +2,16 @@ using Aspire.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var api = builder.AddProject<Projects.KaleidoCode>("api");
+var api = builder.AddDotnetProject("api", "../KaleidoCode");
 
-var maf = builder.AddProject<Projects.AgentStack>("maf");
+var maf = builder.AddDotnetProject("maf", "../AgentStack");
 
-var graphql = builder.AddProject<Projects.GraphQLStack>("graphql");
+var graphql = builder.AddDotnetProject("graphql","../GraphQLStack");
 
-var es = builder.AddProject<Projects.OpenSearchStack>("es");
+var es = builder.AddDotnetProject("es","../OpenSearchStack");
 
-var sk = builder.AddProject<Projects.SemanticKernelStack>("sk");
+var sk = builder.AddDotnetProject("sk","../SemanticKernelStack");
 
-var km = builder.AddProject<Projects.KernelMemoryStack>("km");
+var km = builder.AddDotnetProject("km","../KernelMemoryStack");
 
 builder.Build().Run();

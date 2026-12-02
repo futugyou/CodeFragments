@@ -1,6 +1,7 @@
 ﻿global using global::HealthChecks.UI.Client;
 global using global::Microsoft.AspNetCore.Connections;
 global using global::Microsoft.AspNetCore.Http.Extensions;
+global using global::Microsoft.Extensions.Http.Resilience;
 global using global::Microsoft.AspNetCore.Mvc;
 global using global::Microsoft.AspNetCore.Rewrite;
 global using global::Microsoft.AspNetCore.Server.Kestrel.Https;
@@ -10,7 +11,6 @@ global using global::Microsoft.Extensions.DependencyInjection.Extensions;
 global using global::Microsoft.Extensions.FileProviders;
 global using global::Microsoft.Extensions.Options;
 global using global::Polly;
-global using global::Polly.Extensions.Http;
 global using global::Polly.Timeout;
 global using global::Refit;
 global using global::System.Collections.Generic;

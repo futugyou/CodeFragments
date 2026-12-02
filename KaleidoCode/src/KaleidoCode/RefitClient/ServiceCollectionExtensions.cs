@@ -8,20 +8,30 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // 类型“TimeoutRejectedException”同时存在于“Polly.Core, Version=8.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc”和
-        // “Polly, Version=7.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc”中
-        // Polly.Timeout.TimeoutRejectedException fullname does not work.
-        // var retryPolicy = HttpPolicyExtensions
-        //     .HandleTransientHttpError()
-        //     .Or<Polly.Timeout.TimeoutRejectedException>()
-        //     .WaitAndRetryAsync(10, _ => TimeSpan.FromMilliseconds(5000));
-
-        var timeoutPolicy = Polly.Policy.TimeoutAsync<HttpResponseMessage>(TimeSpan.FromMilliseconds(30000));
-
-        services.AddRefitClient<IGitHubApi>()
+        services.AddRefitGeneratedClient<IGitHubApi>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.github.com"))
-            // .AddPolicyHandler(retryPolicy)
-            .AddPolicyHandler(timeoutPolicy);
+            .AddResilienceHandler("GitHubResiliencePipeline", builder =>
+            {
+                // 1. 外层：重试策略（对应原本的 retryPolicy）
+                // 每次尝试（包含超时的尝试）失败后，固定等待 5 秒，最多重试 10 次
+                builder.AddRetry(new HttpRetryStrategyOptions
+                {
+                    MaxRetryAttempts = 10,
+                    Delay = TimeSpan.FromMilliseconds(5000),
+                    BackoffType = DelayBackoffType.Constant,
+                    // 默认的 ShouldHandle 已自动包含：
+                    // - HttpRequestException (网络错误)
+                    // - 5xx 服务器错误 & 408 Request Timeout
+                    // - TimeoutRejectedException (由下方内层超时策略抛出的异常)
+                });
+
+                // 2. 内层：单次请求超时策略（对应原本的 timeoutPolicy）
+                // 限制每次 HTTP 请求最长等待 30 秒，超时后抛出 TimeoutRejectedException 触发外层重试
+                builder.AddTimeout(new HttpTimeoutStrategyOptions
+                {
+                    Timeout = TimeSpan.FromMilliseconds(30000)
+                });
+            });
 
         return services;
     }

@@ -1,4 +1,9 @@
-<Project Sdk="Aspire.AppHost.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\KaleidoCode\KaleidoCode.csproj" />
